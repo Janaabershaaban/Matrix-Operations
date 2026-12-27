@@ -1,0 +1,176 @@
+class Matrix
+{
+private:
+    int rows;
+    int columns;
+
+    float real[100][100];
+    float imag[100][100];
+
+public:
+    bool setDimensions(int r, int c)
+    {
+        if (r <= 0 || c <= 0 || r > 100 || c > 100)
+            return false;
+
+        rows = r;
+        columns = c;
+        for (int i = 0; i < rows; i++)
+        {
+            for (int j = 0; j < columns; j++)
+            {
+                real[i][j] = 0;
+                imag[i][j] = 0;
+            }
+        }
+        return true;
+    }
+    int getRows()
+    {
+        return rows;
+    }
+    int getColumns()
+    {
+        return columns;
+    }
+    bool setValue(int r, int c, float re, float im)
+    {
+        if (r < 0 || r >= rows || c < 0 || c >= columns)
+        {
+            return false;
+        }
+        real[r][c] = re;
+        imag[r][c] = im;
+        return true;
+    }
+    bool getValue(int r, int c, float &re, float &im)
+    {
+        if (r < 0 || r >= rows || c < 0 || c >= columns)
+        {
+            return false;
+        }
+        re = real[r][c];
+        im = imag[r][c];
+        return true;
+    }
+    bool parseMatrix(string input)
+    {
+        if (input.size() < 2 || input[0] != '[' || input[input.size() - 1] != ']')
+        {
+            cout << "ERROR" << endl;
+            return false;
+        }
+        input = input.substr(1, input.size() - 2);
+        stringstream ss(input);
+        string row;
+        int r = 0;
+        while (getline(ss, row, ';'))
+        {
+            stringstream rowStream(row);
+            string value;
+            int c = 0;
+            while (rowStream >> value)
+            {
+
+                c++;
+            }
+            if (r == 0)
+            {
+                columns = c;
+            }
+            else if (c != columns)
+            {
+                cout << "ERROR" << endl;
+                return false;
+            }
+            r++;
+        }
+        if (!setDimensions(r, columns))
+        {
+            cout << "ERROR" << endl;
+            return false;
+        }
+        stringstream ss2(input);
+        int i = 0;
+
+        while (getline(ss2, row, ';'))
+        {
+            stringstream rowStream(row);
+            string value;
+            int j = 0;
+            try
+            {
+                while (rowStream >> value)
+                {
+                    bool hasI = (value.find('i') != string::npos);
+
+                    size_t firstI = value.find('i');
+
+                    if (firstI != string::npos &&
+                        value.find('i', firstI + 1) != string::npos)
+                    {
+                        cout << "ERROR" << endl;
+                        return false;
+                    }
+                    size_t pos = value.find('+', 1);
+
+                    if (pos == string::npos)
+                        pos = value.find('-', 1);
+                    if (pos == string::npos && hasI == false)
+                    {
+                        float re = stof(value);
+                        float im = 0;
+                        setValue(i, j, re, im);
+                    }
+                    else if (pos == string::npos && hasI == true)
+                    {
+                        float re = 0;
+                        float im = stof(value.substr(0, value.size() - 1));
+                        setValue(i, j, re, im);
+                    }
+                    else
+                    {
+                        float re = stof(value.substr(0, pos));
+                        float im = stof(value.substr(pos, value.size() - pos - 1));
+                        setValue(i, j, re, im);
+                    }
+                    j++;
+                }
+            }
+            catch (...)
+            {
+                cout << "ERROR" << endl;
+                return false;
+            }
+            i++;
+        }
+        return true;
+    }
+    bool addMatrix(const Matrix &other, Matrix &result)
+    {
+        // Check dimensions
+        if (rows != other.rows || columns != other.columns)
+        {
+            return false;
+        }
+
+        // Set result dimensions
+        if (!result.setDimensions(rows, columns))
+        {
+            return false;
+        }
+
+        // Add matrices
+        for (int i = 0; i < rows; i++)
+        {
+            for (int j = 0; j < columns; j++)
+            {
+                result.real[i][j] = real[i][j] + other.real[i][j];
+
+                result.imag[i][j] = imag[i][j] + other.imag[i][j];
+            }
+        }
+
+        return true;
+    }
+};
